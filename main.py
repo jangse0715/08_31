@@ -43,21 +43,24 @@ print(df.isna().sum())  # 결측치 포함된 컬럼 0 개
 # plt.show()
 
     # 이상치 확인 (평균 방 및 침실 개수 / 평균 인구수 및 가구 인원수 )
-# print(df[['AveRooms', 'AveBedrms', 'Population', 'AveOccup']].describe(
-#     percentiles=[.01, .25, .5, .75, .95, .99]
-# ))
 df = pd.read_csv("california_housing.csv")
+print(df[['AveRooms', 'AveBedrms', 'Population', 'AveOccup']].describe(
+    percentiles=[.01, .25, .5, .75, .95, .99]
+))              # 오름차순 정렬 후 분위(하위 ~ 상위) 평균값을 표시해 줄 때 구간 설정하는 옵션
+                # 이상치 발견을 위해 .01 = 즉 1퍼센트와 .99 = 즉 99퍼센트를 넣었음
+                # 이상치는 1퍼, 99퍼의 값과 min-max 값을 비교해보면 알 수 있음
 
     # 데이터 학습 준비
 outlier_cols = ['AveRooms', 'AveBedrms', 'Population', 'AveOccup']
 
 for c in outlier_cols:
-    lower = df[c].quantile(0.01)
-    upper = df[c].quantile(0.99)
-    df[c] = df[c].clip(lower,upper)             # .clip(a,b)
+    lower = df[c].quantile(0.01)        # 'df[c]' Series에서 1퍼 지점에 해당하는 값을 계산 (하한선)
+    upper = df[c].quantile(0.99)        # 'df[c]' Series에서 99퍼 지점에 해당하는 값을 계산 (상한선)
+    df[c] = df[c].clip(lower,upper)     # .clip(a,b) : 하한보다 낮은 값은 a로 대체, 상한보다 높은 값은 b로 대체
+                                        # clip 함수 = 경계에 해당하는 값으로 이상치들을 잡아서 바꾸고 그 영향을 줄임
 
 features = ['AveRooms', 'AveBedrms', 'Population', 'AveOccup',"MedInc", "HouseAge", "Latitude", "Longitude"]
-X = df[features]   # clip 이후에 뽑아야 함
+X = df[features]   # 전처리 이후에 뽑아야 함
 y = df["MedHouseVal"]
 
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
